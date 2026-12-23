@@ -2,6 +2,7 @@ import request from 'supertest';
 import createApp from '../src/app.js';
 import { startTestDb, stopTestDb, clearDb } from './helpers/db.js';
 import seed from '../src/seed/seed.js';
+import env from '../src/config/env.js';
 import { User } from '../src/models/User.js';
 import { Wing } from '../src/models/Wing.js';
 import { WingMembership } from '../src/models/WingMembership.js';
@@ -30,7 +31,7 @@ describe('Seed', () => {
 
     const admin = await User.findOne({ role: 'superadmin' });
     expect(admin).toBeTruthy();
-    expect(admin.email).toBe('admin@codeclub.edu');
+    expect(admin.email).toBe(env.seed.adminEmail);
 
     const wings = await Wing.find({});
     expect(wings.length).toBe(6);
@@ -51,7 +52,7 @@ describe('Seed', () => {
     await seed({});
     const res = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@codeclub.edu', password: 'Admin@12345' });
+      .send({ email: env.seed.adminEmail, password: env.seed.adminPassword });
     expect(res.status).toBe(200);
     expect(res.body.data.user.role).toBe('superadmin');
   });

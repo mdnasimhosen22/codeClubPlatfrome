@@ -18,6 +18,7 @@ import {
   sendPasswordResetEmail,
   sendAccountApprovedEmail,
 } from '../utils/email.js';
+import { isEmailConfigured } from '../config/email.js';
 import logger from '../utils/logger.js';
 
 const ms = {
@@ -76,6 +77,13 @@ export async function register(input) {
   if (existingStudent) throw ApiError.conflict('An account with this student ID already exists');
 
   const rawToken = generateOpaqueToken();
+  const emailConfigured = isEmailConfigured();
+
+  // If no email transport is configured (common on free-tier deploys), skip
+  // email verification and go straight to pending_approval, so the account
+  // shows up in the admin "pending approvals" list immediately.
+  const status = emailConfigured ? USER_STATUS.PENDING_VERIFICATION : USER_STATUS.PENDING_APPROVAL;
+
   const user = await User.create({
     name: input.name,
     email: input.email,
@@ -84,21 +92,28 @@ export async function register(input) {
     session: input.session,
     phone: input.phone,
     password: input.password,
-    status: USER_STATUS.PENDING_VERIFICATION,
-    emailVerifyToken: hashOpaqueToken(rawToken),
-    emailVerifyExpires: new Date(Date.now() + 24 * ms.hour),
+    status,
+    emailVerifiedAt: emailConfigured ? null : new Date(),
+    emailVerifyToken: emailConfigured ? hashOpaqueToken(rawToken) : undefined,
+    emailVerifyExpires: emailConfigured ? new Date(Date.now() + 24 * ms.hour) : undefined,
   });
 
-  try {
-    await sendVerificationEmail(user.email, user.name, rawToken);
-  } catch (e) {
-    logger.warn('Verification email failed to send', { email: user.email });
+  if (emailConfigured) {
+    try {
+      await sendVerificationEmail(user.email, user.name, rawToken);
+    } catch (e) {
+      logger.warn('Verification email failed to send', { email: user.email });
+    }
   }
 
-  const result = { userId: user._id, message: 'Registration successful. Please verify your email.' };
-  // In development (no SMTP), email is logged, not sent — surface the link so
-  // the developer can complete verification directly.
-  if (!env.isProd) {
+  const result = {
+    userId: user._id,
+    message: emailConfigured
+      ? 'Registration successful. Please verify your email.'
+      : 'Registration successful. Your account is awaiting admin approval.',
+  };
+  // In development (no SMTP), surface the link so the flow can be tested.
+  if (!emailConfigured && !env.isProd) {
     result.verificationUrl = `${env.clientUrl}/verify-email?token=${rawToken}`;
   }
   return result;

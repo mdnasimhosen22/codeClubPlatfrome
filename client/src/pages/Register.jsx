@@ -61,7 +61,7 @@ export default function Register() {
         setVerificationUrl(result.verificationUrl);
         push({ type: 'success', message: 'Account created! Verify your email below.' });
       } else {
-        push({ type: 'success', message: 'Account created! Check your email to verify.' });
+        push({ type: 'success', message: result.message || 'Account created!' });
         navigate('/login');
       }
     } catch (err) {

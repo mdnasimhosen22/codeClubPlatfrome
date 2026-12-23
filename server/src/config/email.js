@@ -32,6 +32,11 @@ function buildTransport() {
 
 const transport = buildTransport();
 
+/** Whether a real email transport is configured (SMTP/Brevo/Resend). */
+export function isEmailConfigured() {
+  return !!transport;
+}
+
 /**
  * Send an email. If no transport is configured (dev), log the email instead.
  * @param {{to: string, subject: string, html?: string, text?: string}} opts
@@ -49,4 +54,4 @@ export async function sendEmail({ to, subject, html, text }) {
   return transport.sendMail(mail);
 }
 
-export default { sendEmail };
+export default { sendEmail, isEmailConfigured };

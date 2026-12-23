@@ -48,14 +48,15 @@ describe('Auth - register & verify', () => {
     password: 'Password1',
   };
 
-  test('registers a new user as pending_verification', async () => {
+  test('registers a new user (pending_approval when email not configured)', async () => {
     const res = await request(app).post('/api/v1/auth/register').send(validBody);
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
 
     const user = await User.findOne({ email: validBody.email }).select('+password');
     expect(user).toBeTruthy();
-    expect(user.status).toBe(USER_STATUS.PENDING_VERIFICATION);
+    // No SMTP in tests → verification is skipped, goes straight to pending_approval.
+    expect(user.status).toBe(USER_STATUS.PENDING_APPROVAL);
     expect(user.password).not.toBe(validBody.password); // hashed
   });
 
