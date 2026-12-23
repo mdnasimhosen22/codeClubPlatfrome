@@ -1,0 +1,27 @@
+{
+  "name": "codeclub-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodeClub Platform - official website and management system of a university Computer Department Programming Club",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev:server\" \"npm run dev:client\"",
+    "seed": "npm --workspace server run seed",
+    "test": "npm --workspace server run test",
+    "test:ui": "npm --workspace client run test",
+    "build": "npm --workspace client run build",
+    "start": "npm --workspace server run start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
