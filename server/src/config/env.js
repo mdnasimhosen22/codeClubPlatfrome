@@ -37,6 +37,9 @@ const env = {
   },
 
   cookieSecure: (process.env.COOKIE_SECURE || 'false') === 'true',
+  // 'none' is required when frontend & backend are on different origins (e.g.
+  // Vercel + Render); 'strict'/'lax' for same-origin deployments.
+  cookieSameSite: process.env.COOKIE_SAME_SITE || (process.env.NODE_ENV === 'production' ? 'none' : 'strict'),
 
   email: {
     provider: process.env.EMAIL_PROVIDER || 'smtp',

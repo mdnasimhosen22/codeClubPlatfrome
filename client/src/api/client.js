@@ -1,11 +1,17 @@
 import axios from 'axios';
 
 /**
- * Axios instance with baseURL /api/v1 (proxied to the server in dev).
- * Attaches the access token and transparently refreshes on 401.
+ * API base URL. In development it's '/api/v1' (proxied to the server by Vite).
+ * In production, set VITE_API_URL to the deployed backend, e.g.
+ * https://your-api.onrender.com/api/v1
+ */
+const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+
+/**
+ * Axios instance. Attaches the access token and transparently refreshes on 401.
  */
 export const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE,
   withCredentials: true,
 });
 
@@ -33,7 +39,7 @@ api.interceptors.response.use(
       try {
         if (!refreshPromise) {
           refreshPromise = axios
-            .post('/api/v1/auth/refresh', {}, { withCredentials: true })
+            .post(`${API_BASE}/auth/refresh`, {}, { withCredentials: true })
             .then((res) => res.data.data);
         }
         const data = await refreshPromise;
