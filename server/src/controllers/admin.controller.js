@@ -33,7 +33,7 @@ export const getStats = asyncHandler(async (req, res) => {
 
   const [members, pendingApprovals, activeWings, upcomingEvents, activeContests] = await Promise.all([
     User.countDocuments({ deletedAt: null, role: { $ne: 'superadmin' } }),
-    User.countDocuments({ deletedAt: null, status: 'pending_approval' }),
+    User.countDocuments({ deletedAt: null, status: { $in: ['pending_verification', 'pending_approval'] } }),
     Wing.countDocuments({ isActive: true }),
     Event.countDocuments({ deletedAt: null, status: 'published', start: { $gte: now } }),
     Contest.countDocuments({ deletedAt: null, status: { $in: ['upcoming', 'running'] } }),

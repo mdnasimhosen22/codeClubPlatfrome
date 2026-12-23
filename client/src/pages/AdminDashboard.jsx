@@ -14,7 +14,7 @@ export default function AdminDashboard() {
   const qc = useQueryClient();
 
   const stats = useQuery({ queryKey: ['admin-stats'], queryFn: adminApi.stats });
-  const pending = useQuery({ queryKey: ['pending-users'], queryFn: () => usersApi.list({ status: 'pending_approval' }) });
+  const pending = useQuery({ queryKey: ['pending-users'], queryFn: () => usersApi.list({ status: 'pending', limit: 20 }) });
 
   const approve = useMutation({
     mutationFn: (id) => usersApi.approve(id),

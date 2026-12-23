@@ -72,11 +72,14 @@ export async function updateProfile(userId, patch) {
 export async function approveUser(userId, approver) {
   const user = await User.findById(userId);
   if (!user || user.deletedAt) throw ApiError.notFound('User not found');
-  if (user.status !== USER_STATUS.PENDING_APPROVAL) {
+  // Admin approval also covers verification (verifies + approves in one step),
+  // so a user stuck at pending_verification can be approved directly.
+  if (user.status !== USER_STATUS.PENDING_APPROVAL && user.status !== USER_STATUS.PENDING_VERIFICATION) {
     throw ApiError.conflict('User is not pending approval');
   }
 
   user.status = USER_STATUS.ACTIVE;
+  user.emailVerifiedAt = user.emailVerifiedAt || new Date();
   user.approvedAt = new Date();
   user.approvedBy = approver._id;
   await user.save();
@@ -192,7 +195,8 @@ export async function listUsers({ page, limit, q, role, status }) {
     ];
   }
   if (role) filter.role = role;
-  if (status) filter.status = status;
+  if (status === 'pending') filter.status = { $in: ['pending_verification', 'pending_approval'] };
+  else if (status) filter.status = status;
 
   const [total, users] = await Promise.all([
     User.countDocuments(filter),
